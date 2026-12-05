@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Заказы — Склад + Заказы{% endblock %}
+
+{% block content %}
+<h1>Заказы</h1>
+
+<div class="tabs">
+    <a href="/orders?status_filter=all" class="tab {% if status_filter == 'all' %}active{% endif %}">Все</a>
+    <a href="/orders?status_filter=active" class="tab {% if status_filter == 'active' %}active{% endif %}">Активные</a>
+    <a href="/orders?status_filter=closed" class="tab {% if status_filter == 'closed' %}active{% endif %}">Закрытые</a>
+    <a href="/orders?status_filter=new" class="tab {% if status_filter == 'new' %}active{% endif %}">Новые</a>
+</div>
+
+<form method="get" action="/orders" class="filters">
+    <input type="hidden" name="status_filter" value="{{ status_filter }}">
+    <input type="text" name="q" placeholder="Поиск по номеру или клиенту" value="{{ q }}">
+    <button type="submit">Найти</button>
+    <a href="/orders/new" class="btn-secondary">+ Новый заказ</a>
+</form>
+
+{% if orders %}
+<table class="books">
+    <thead>
+        <tr>
+            <th>Номер</th><th>Дата</th><th>Клиент</th>
+            <th>Позиций</th><th>Сумма</th><th>Статус</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for o in orders %}
+        <tr>
+            <td><a href="/orders/{{ o.id }}"><strong>{{ o.number }}</strong></a></td>
+            <td>{{ o.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td>{{ o.customer }}</td>
+            <td>{{ o.items|length }}</td>
+            <td>{{ o.total }} ₽</td>
+            <td>{% set st = o.status %}{% include "partials/status_badge.html" %}</td>
+            <td><a href="/orders/{{ o.id }}" class="btn-edit">Открыть</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty">Заказов нет. <a href="/orders/new">Создайте первый</a>.</p>
+{% endif %}
+{% endblock %}

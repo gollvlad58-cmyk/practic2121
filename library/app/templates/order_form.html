@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Новый заказ — Склад + Заказы{% endblock %}
+
+{% block content %}
+<h1>Новый заказ</h1>
+
+{% if error %}
+<div class="alert-error">⚠ {{ error }}</div>
+{% endif %}
+
+<form method="post" action="/orders" class="book-form order-form">
+    <label>Клиент*
+        <input type="text" name="customer" required maxlength="200" placeholder="ООО Ромашка">
+    </label>
+
+    <label>Комментарий
+        <textarea name="note" rows="2" placeholder="Необязательно"></textarea>
+    </label>
+
+    <h3>Позиции заказа</h3>
+    <div id="items">
+        <div class="order-item-row">
+            <select name="product_id">
+                <option value="">— выберите товар —</option>
+                {% for p in products %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}">
+                        {{ p.name }} ({{ p.sku }}) — {{ p.price }} ₽, остаток {{ p.quantity }} {{ p.unit }}
+                    </option>
+                {% endfor %}
+            </select>
+            <input type="number" name="quantity" min="1" value="1" placeholder="Кол-во">
+            <button type="button" class="btn-delete" onclick="removeRow(this)">✕</button>
+        </div>
+    </div>
+
+    <button type="button" class="btn-secondary" onclick="addRow()">+ Добавить позицию</button>
+
+    <div class="form-actions">
+        <button type="submit">Создать заказ</button>
+        <a href="/orders" class="btn-secondary">Отмена</a>
+    </div>
+</form>
+
+<template id="item-template">
+    <div class="order-item-row">
+        <select name="product_id">
+            <option value="">— выберите товар —</option>
+            {% for p in products %}
+                <option value="{{ p.id }}" data-price="{{ p.price }}">
+                    {{ p.name }} ({{ p.sku }}) — {{ p.price }} ₽, остаток {{ p.quantity }} {{ p.unit }}
+                </option>
+            {% endfor %}
+        </select>
+        <input type="number" name="quantity" min="1" value="1" placeholder="Кол-во">
+        <button type="button" class="btn-delete" onclick="removeRow(this)">✕</button>
+    </div>
+</template>
+
+<script>
+function addRow() {
+    const tpl = document.getElementById('item-template');
+    const clone = tpl.content.cloneNode(true);
+    document.getElementById('items').appendChild(clone);
+}
+function removeRow(btn) {
+    const rows = document.querySelectorAll('.order-item-row');
+    if (rows.length > 1) {
+        btn.closest('.order-item-row').remove();
+    }
+}
+</script>
+{% endblock %}

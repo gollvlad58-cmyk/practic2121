@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — Склад + Заказы{% endblock %}
+
+{% block content %}
+<h1>Обзор</h1>
+
+<div class="stats-cards">
+    <div class="card">
+        <div class="card-value">{{ total_products }}</div>
+        <div class="card-label">Товаров в каталоге</div>
+    </div>
+    <div class="card">
+        <div class="card-value">{{ total_orders }}</div>
+        <div class="card-label">Всего заказов</div>
+    </div>
+    <div class="card card-accent">
+        <div class="card-value">{{ active_orders }}</div>
+        <div class="card-label">Активных заказов</div>
+    </div>
+    <div class="card card-warn">
+        <div class="card-value">{{ new_orders }}</div>
+        <div class="card-label">Новых (ждут подтверждения)</div>
+    </div>
+    <div class="card">
+        <div class="card-value">{{ "{:,}".format(revenue).replace(",", " ") }} ₽</div>
+        <div class="card-label">Выручка по подтверждённым</div>
+    </div>
+</div>
+
+<div class="dash-grid">
+    <section class="panel">
+        <h2>Последние заказы</h2>
+        {% if recent_orders %}
+        <table class="books">
+            <thead>
+                <tr><th>Номер</th><th>Клиент</th><th>Сумма</th><th>Статус</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for o in recent_orders %}
+                <tr>
+                    <td><a href="/orders/{{ o.id }}">{{ o.number }}</a></td>
+                    <td>{{ o.customer }}</td>
+                    <td>{{ o.total }} ₽</td>
+                    <td>
+                        {% set st = o.status %}
+                        {% include "partials/status_badge.html" %}
+                    </td>
+                    <td><a href="/orders/{{ o.id }}" class="btn-edit">Открыть</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">Заказов пока нет. <a href="/orders/new">Создайте первый</a>.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Заканчивается на складе</h2>
+        {% if low_stock %}
+        <table class="books">
+            <thead>
+                <tr><th>Товар</th><th>Остаток</th><th>Мин.</th></tr>
+            </thead>
+            <tbody>
+                {% for p in low_stock %}
+                <tr class="row-low">
+                    <td><a href="/products/{{ p.id }}/edit">{{ p.name }}</a></td>
+                    <td><strong>{{ p.quantity }}</strong> {{ p.unit }}</td>
+                    <td>{{ p.min_quantity }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p><a href="/products?low_only=true" class="btn-secondary">Все заканчивающиеся →</a></p>
+        {% else %}
+        <p class="empty">Все товары в достатке. 👍</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% if st == "new" %}
+    <span class="badge badge-new">Новый</span>
+{% elif st == "confirmed" %}
+    <span class="badge badge-confirmed">Подтверждён</span>
+{% elif st == "shipped" %}
+    <span class="badge badge-shipped">Отправлен</span>
+{% elif st == "done" %}
+    <span class="badge badge-done">Выполнен</span>
+{% elif st == "cancelled" %}
+    <span class="badge badge-cancelled">Отменён</span>
+{% endif %}

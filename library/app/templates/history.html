@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}История — {{ product.name }}{% endblock %}
+
+{% block content %}
+<h1>История операций</h1>
+<p><strong>{{ product.name }}</strong> · артикул <code>{{ product.sku }}</code> · остаток: <strong>{{ product.quantity }} {{ product.unit }}</strong></p>
+<p><a href="/products" class="btn-secondary">← Назад к товарам</a></p>
+
+{% if operations %}
+<table class="books">
+    <thead>
+        <tr><th>Дата</th><th>Тип</th><th>Количество</th><th>Комментарий</th></tr>
+    </thead>
+    <tbody>
+        {% for op in operations %}
+        <tr>
+            <td>{{ op.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td>
+                {% if op.type == "in" %}
+                    <span class="badge badge-in">Приход</span>
+                {% else %}
+                    <span class="badge badge-out">Расход</span>
+                {% endif %}
+            </td>
+            <td>{{ op.quantity }} {{ product.unit }}</td>
+            <td>{{ op.comment or "—" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty">Операций пока нет.</p>
+{% endif %}
+{% endblock %}

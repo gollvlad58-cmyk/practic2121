@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Заказ {{ order.number }}{% endblock %}
+
+{% block content %}
+<h1>Заказ {{ order.number }}</h1>
+
+{% if request.query_params.get('error') %}
+<div class="alert-error">⚠ {{ request.query_params.get('error') }}</div>
+{% endif %}
+
+<div class="order-header">
+    <div><span class="muted">Клиент:</span> <strong>{{ order.customer }}</strong></div>
+    <div><span class="muted">Создан:</span> {{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+    <div>
+        <span class="muted">Статус:</span>
+        {% set st = order.status %}{% include "partials/status_badge.html" %}
+    </div>
+    <div><span class="muted">Сумма:</span> <strong>{{ order.total }} ₽</strong></div>
+</div>
+
+{% if order.note %}
+<p><span class="muted">Комментарий:</span> {{ order.note }}</p>
+{% endif %}
+
+<h2>Позиции</h2>
+<table class="books">
+    <thead>
+        <tr><th>Товар</th><th>Артикул</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr>
+    </thead>
+    <tbody>
+        {% for item in order.items %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td><code>{{ item.product.sku }}</code></td>
+            <td>{{ item.quantity }} {{ item.product.unit }}</td>
+            <td>{{ item.price }} ₽</td>
+            <td>{{ item.subtotal }} ₽</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Действия</h2>
+<div class="order-actions">
+    {% if order.status == "new" %}
+        <form method="post" action="/orders/{{ order.id }}/status" style="display:inline">
+            <input type="hidden" name="new_status" value="confirmed">
+            <button type="submit" class="btn-in">Подтвердить (списать со склада)</button>
+        </form>
+        <form method="post" action="/orders/{{ order.id }}/status" style="display:inline"
+              onsubmit="return confirm('Отменить заказ?');">
+            <input type="hidden" name="new_status" value="cancelled">
+            <button type="submit" class="btn-out">Отменить</button>
+        </form>
+    {% elif order.status == "confirmed" %}
+        <form method="post" action="/orders/{{ order.id }}/status" style="display:inline">
+            <input type="hidden" name="new_status" value="shipped">
+            <button type="submit" class="btn-in">Отметить отправленным</button>
+        </form>
+        <form method="post" action="/orders/{{ order.id }}/status" style="display:inline"
+              onsubmit="return confirm('Отменить заказ? Товар вернётся на склад.');">
+            <input type="hidden" name="new_status" value="cancelled">
+            <button type="submit" class="btn-out">Отменить (вернуть товар)</button>
+        </form>
+    {% elif order.status == "shipped" %}
+        <form method="post" action="/orders/{{ order.id }}/status" style="display:inline">
+            <input type="hidden" name="new_status" value="done">
+            <button type="submit" class="btn-in">Завершить (выполнен)</button>
+        </form>
+    {% else %}
+        <p class="muted">Заказ закрыт, действий нет.</p>
+    {% endif %}
+    <a href="/orders" class="btn-secondary">← К списку</a>
+</div>
+{% endblock %}

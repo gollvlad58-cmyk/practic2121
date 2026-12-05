@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Категории — Склад + Заказы{% endblock %}
+
+{% block content %}
+<h1>Категории</h1>
+
+{% if error %}
+<div class="alert-error">⚠ {{ error }}</div>
+{% endif %}
+
+<form method="post" action="/categories" class="filters">
+    <input type="text" name="name" placeholder="Название новой категории" required maxlength="100" style="flex:1 1 260px">
+    <button type="submit">+ Добавить категорию</button>
+</form>
+
+{% if categories %}
+<table class="books">
+    <thead>
+        <tr><th>ID</th><th>Название</th><th>Товаров</th></tr>
+    </thead>
+    <tbody>
+        {% for c in categories %}
+        <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.name }}</td>
+            <td>{{ c.products|length }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty">Категорий пока нет. Добавьте первую выше.</p>
+{% endif %}
+{% endblock %}

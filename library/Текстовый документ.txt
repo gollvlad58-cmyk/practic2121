@@ -1,0 +1,8 @@
+cd C:\library
+.\.venv\Scripts\Activate.ps1
+python -m py_compile app\routers\pages.py
+
+cd C:\library
+.\.venv\Scripts\Activate.ps1
+cd $env:USERPROFILE\Downloads
+.\cloudflared-windows-amd64.exe tunnel --url http://127.0.0.1:8000

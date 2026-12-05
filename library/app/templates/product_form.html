@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{% if product %}Редактирование{% else %}Новый товар{% endif %}{% endblock %}
+
+{% block content %}
+<h1>{% if product %}Редактировать товар{% else %}Добавить товар{% endif %}</h1>
+
+<form method="post" action="{{ action }}" class="book-form">
+    <label>Название*
+        <input type="text" name="name" required maxlength="200" value="{{ product.name if product else '' }}">
+    </label>
+    <label>Артикул (SKU)*
+        <input type="text" name="sku" required maxlength="50" value="{{ product.sku if product else '' }}">
+    </label>
+    <label>Категория
+        <select name="category_id">
+            <option value="">—</option>
+            {% for c in categories %}
+                <option value="{{ c.id }}" {% if product and product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Единица измерения
+        <input type="text" name="unit" maxlength="10" value="{{ product.unit if product else 'шт' }}">
+    </label>
+    <label>Цена за единицу (₽)
+        <input type="number" name="price" min="0" value="{{ product.price if product else 0 }}">
+    </label>
+    {% if not product %}
+    <label>Начальный остаток
+        <input type="number" name="quantity" min="0" value="0">
+    </label>
+    {% endif %}
+    <label>Минимальный остаток
+        <input type="number" name="min_quantity" min="0" value="{{ product.min_quantity if product else 0 }}">
+    </label>
+    <div class="form-actions">
+        <button type="submit">Сохранить</button>
+        <a href="/products" class="btn-secondary">Отмена</a>
+    </div>
+</form>
+{% endblock %}
